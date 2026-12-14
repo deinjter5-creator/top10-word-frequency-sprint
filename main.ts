@@ -21,9 +21,11 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 
 // Input: the only file in /input, answer to /output/<id>.out. When /input
 // does not exist (local sample check), fall back to stdin/stdout.
+const inDir = process.env.MAKEFUN_INPUT_DIR || '/input';
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 let inName = null;
 try {
-  const names = readdirSync('/input');
+  const names = readdirSync(inDir);
   for (const name of names) {
     if (name.endsWith('.in')) { inName = name; break; }
   }
@@ -31,7 +33,7 @@ try {
 } catch {
   inName = null;
 }
-const buf = inName === null ? readFileSync(0) : readFileSync('/input/' + inName);
+const buf = inName === null ? readFileSync(0) : readFileSync(inDir + '/' + inName);
 const n = buf.length;
 
 // Table sized from the input: distinct words are at most a fraction of the
@@ -151,5 +153,5 @@ if (inName === null) {
   process.stdout.write(out);
 } else {
   const id = inName.endsWith('.in') ? inName.slice(0, -3) : inName;
-  writeFileSync('/output/' + id + '.out', out);
+  writeFileSync(outDir + '/' + id + '.out', out);
 }
